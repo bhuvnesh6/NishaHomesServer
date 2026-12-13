@@ -1,6 +1,6 @@
 import requests
 
-API_KEY = "K82952903188957"
+API_KEY = "******"
 
 def extract_text_from_image(image_path):
     url = "https://api.ocr.space/parse/image"
