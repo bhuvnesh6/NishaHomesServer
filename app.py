@@ -17722,4 +17722,7 @@ import followup90
 followup90.register(globals())   # 90-day follow-up engine (routes + scheduler)
 
 import ytauto
-ytauto.register(globals())       # Y
+ytauto.register(globals())
+
+import watchdog_api
+watchdog_api.register(globals())   # read-only Watchdog API

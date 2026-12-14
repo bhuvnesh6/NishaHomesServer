@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nisha Homes Watchdog API</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#10131c;--mute:#565d6d;--line:#d9dce3;--code:#f2f3f6;--brand:#b4521f}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10131c;--ink:#eceef3;--mute:#a7adbc;--line:#2d3344;--code:#191e2b;--brand:#f09561}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:820px;margin:auto;padding:32px 20px 64px}
+h1{margin:0;font-size:2rem;line-height:1.2}
+h2{margin:40px 0 8px;font-size:1.25rem;border-bottom:2px solid var(--brand);padding-bottom:4px}
+p{margin:8px 0}
+.route{font:600 1.05rem ui-monospace,monospace;background:var(--code);padding:14px 16px;border-left:5px solid var(--brand);overflow-x:auto}
+pre{background:var(--code);padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.5}
+code{font-family:ui-monospace,monospace;font-size:.92em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+summary{cursor:pointer;padding:10px 0;font-weight:600;border-bottom:1px solid var(--line)}
+.mute{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Nisha Homes Watchdog API</h1>
+<p class="mute">Read-only access to leads, inventory, owner leads, team and activity.</p>
+<p class="route">POST https://crm.nishahomes.com/api/public/v1/data</p>
+<p>Headers: <code>X-API-Key: &lt;key&gt;</code> and <code>Content-Type: application/json</code>. The key is shared privately. Call the API from a server or script, not from browser code.</p>
+
+<h2>Request body</h2>
+<div class="scroll"><table>
+<tr><th>Field</th><th>Meaning</th></tr>
+<tr><td><code>dataset</code></td><td>Required: <code>leads</code>, <code>inventory</code>, <code>owner_leads</code>, <code>team</code> or <code>activity</code></td></tr>
+<tr><td><code>updated_since</code></td><td>ISO time in UTC. Returns records changed at or after it. Leave out for a full pull.</td></tr>
+<tr><td><code>filters</code></td><td>Any field of the record. Exact match, ignoring case. A list means any of those values.</td></tr>
+<tr><td><code>limit</code></td><td>1 to 500, default 200</td></tr>
+<tr><td><code>cursor</code></td><td>The <code>next_cursor</code> of the previous page</td></tr>
+</table></div>
+
+<pre>curl -X POST https://crm.nishahomes.com/api/public/v1/data \
+  -H "X-API-Key: $WATCHDOG_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"dataset":"leads","updated_since":"2026-12-13T00:00:00Z",
+       "filters":{"collection":["Leads","RentalLeads"]},"limit":200}'</pre>
+
+<h2>Response</h2>
+<pre>{
+  "success": true,
+  "dataset": "leads",
+  "server_time": "2026-12-14T03:30:00.000Z",
+  "count": 200,
+  "has_more": true,
+  "next_cursor": "WyIyMDI2LTEyLTEzVDA5OjE...",
+  "data": [ ]
+}</pre>
+
+<h2>Daily sync</h2>
+<ol>
+<li>Send <code>dataset</code> and <code>updated_since</code>.</li>
+<li>While <code>has_more</code> is true, repeat the same body and add <code>cursor</code>.</li>
+<li>Save the first page’s <code>server_time</code> and use it as the next <code>updated_since</code>.</li>
+<li>Match records by their ID, because a record can arrive twice.</li>
+</ol>
+
+<h2>Sample records</h2>
+<p class="mute">Made-up, masked examples that show the shape of each record.</p>
+
+<details open><summary>leads</summary><pre>{
+  "lead_id": "6650f1a2b3c4d5e6f7a8b901", "collection": "Leads",
+  "lead_type": "buyer_purchase", "created_at": "2026-12-01T06:12:00.000Z",
+  "source": "Pravaah AI", "status": "Pending", "stage": "qualified",
+  "call_status": "Connected", "interest_level": "Medium",
+  "assigned_to_id": "664aa0000000000000000001", "assigned_to": "Sample User",
+  "location": "Dwarka", "property_type": "Apartment", "budget": "80 Lakh",
+  "follow_up_date": "2026-12-16", "follow_up_timeline": "This week",
+  "last_activity_at": "2026-12-13T09:14:00.000Z",
+  "phone_masked": "******4321", "phone_hash": "9f2c1a7b5d0e4c68a1b3f9d2e7c50a14",
+  "updated_at": "2026-12-13T09:15:00.000Z"
+}</pre></details>
+
+<details><summary>inventory</summary><pre>{
+  "inventory_id": "6651a1a2b3c4d5e6f7a8b902", "kind": "inventory",
+  "location": "Sector 56, Gurgaon", "property_type": "Apartment",
+  "configuration": "3 BHK", "size": "1650", "size_unit": "sqft",
+  "price": "18500000", "status": "approved", "stage": "Customer Shared",
+  "owner_dealer_flag": "dealer", "created_at": "2026-11-20T10:00:00.000Z",
+  "updated_at": "2026-12-10T11:30:00.000Z"
+}</pre></details>
+
+<details><summary>owner_leads</summary><pre>{
+  "owner_lead_id": "6652b1a2b3c4d5e6f7a8b903", "location": "Vasant Kunj",
+  "city": "Delhi", "property_type": "Builder floor",
+  "price_expectation": null, "status": "Contacted",
+  "created_at": "2026-11-02T08:00:00.000Z",
+  "phone_masked": "******8765", "phone_hash": "1b7e93c04fd2a5861e0c9a4d7f32b6e8",
+  "updated_at": "2026-12-09T07:45:00.000Z"
+}</pre></details>
+
+<details><summary>team</summary><pre>{
+  "user_id": "664aa0000000000000000001", "name": "Sample User", "role": "emp",
+  "active": true, "round_robin_order": 2, "round_robin_enabled": true,
+  "updated_at": "2026-12-01T05:00:00.000Z"
+}</pre></details>
+
+<details><summary>activity (last 90 days)</summary><pre>{
+  "activity_id": "a1b2c3d4e5f6a7b8c9d0", "type": "CALLING",
+  "at": "2026-12-13T09:14:00.000Z",
+  "user_id": "664aa0000000000000000001", "user_name": "Sample User",
+  "lead_id": null, "status": "connected", "detail": "Connected",
+  "updated_at": "2026-12-13T09:14:00.000Z"
+}</pre></details>
+
+<h2>Things to know</h2>
+<ul>
+<li><code>updated_at</code> is when the API first saw the current version of a record, so it can be later than the actual edit.</li>
+<li>Deleted records are not reported. Do a full pull once a week and compare IDs.</li>
+<li>A field is <code>null</code> when the CRM has no value. Owner leads normally have no price expectation.</li>
+<li><code>owner_dealer_flag</code> is derived: <code>dealer</code>, <code>partner</code> or <code>staff_upload</code>.</li>
+<li>The same <code>phone_hash</code> means the same phone number.</li>
+</ul>
+
+<h2>Errors</h2>
+<div class="scroll"><table>
+<tr><th>Code</th><th>Cause</th></tr>
+<tr><td>400</td><td>Bad dataset, filter, date, limit or cursor</td></tr>
+<tr><td>401</td><td>Missing or wrong API key</td></tr>
+<tr><td>503</td><td>API not configured, or database is slow. Retry later.</td></tr>
+</table></div>
+</main>
+</body>
+</html>
